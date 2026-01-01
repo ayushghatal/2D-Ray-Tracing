@@ -7,6 +7,7 @@
 #define HEIGHT 600
 #define WHITE 0xffffffff
 #define BLACK 0x00000000
+#define RAYS_NUMBER 100
 
 struct Circle{
     double origin_x;
@@ -18,7 +19,6 @@ struct Ray {
     double origin_x;
     double origin_y;
     double direction;
-    int RAYS_NUMBER;
 };
 
 
@@ -49,10 +49,18 @@ void fillCircle(SDL_Surface* surface, struct Circle circle, Uint32 color) {
 }
 
 
-void generateRays(struct Circle circle, struct Ray ray, Uint32 color) {
-    for (int i = 0; i < ray.RAYS_NUMBER; i++) {
-
+void generateRays(struct Circle circle, struct Ray rays[RAYS_NUMBER]) {
+    for (int i = 0; i < RAYS_NUMBER; i++) {
+        double angle = ((double) i / RAYS_NUMBER) * 2 * M_PI;
+        struct Ray ray = {circle.origin_x, circle.origin_y, angle};
+        rays[i] = ray;
+        printf("%f\n", angle);
     }
+}
+
+
+void fillRays(SDL_Surface* surface, struct Ray rays[RAYS_NUMBER], Uint32 color) {
+
 }
 
 
@@ -63,6 +71,8 @@ int main(void) {
 
     struct Circle circle = {100 , 100, 50};
     struct Circle source = {WIDTH/2 , HEIGHT/2, 100};
+    struct Ray rays[RAYS_NUMBER];
+    generateRays(circle, rays);
     SDL_Rect erase_rect = {0 , 0 , WIDTH, HEIGHT};
 
     bool simulation_running = true;
@@ -76,11 +86,14 @@ int main(void) {
             if (event.type == SDL_MOUSEMOTION && event.motion.state != 0) {
                 circle.origin_x = event.motion.x;
                 circle.origin_y = event.motion.y;
+                generateRays(circle, rays);
             }
         }
         SDL_FillRect(surface, &erase_rect, BLACK);
         fillCircle(surface, circle, WHITE);
         fillCircle(surface, source, WHITE);
+
+        fillRays(surface, rays, WHITE);
         SDL_UpdateWindowSurface(window);
 
         SDL_Delay(16);
