@@ -126,9 +126,7 @@ int main(void) {
         fillCircle(surface, circle, WHITE);
         fillCircle(surface, body, WHITE);
 
-
         SDL_UpdateWindowSurface(window);
-
         SDL_Delay(16);
     }
 
